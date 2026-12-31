@@ -949,6 +949,7 @@ var dl = (d) => (d.slice(8) === "01" ? "1er" : +d.slice(8)) + " " + LG[+d.slice(
 var dc = (d, an) => (d.slice(8) === "01" ? "1er" : +d.slice(8)) + " " + MOIS[+d.slice(5, 7) - 1] + (an === false ? "" : " " + d.slice(0, 4));
 var cond = (o) => o.cond ? " (condition affichée : " + bas(o.cond) + ")" : "";
 var raison = (n) => /week-end/.test(n) ? "papier du week-end" : /archiv/.test(n) ? "prix d’archive" : /non affiché/.test(n) ? "prix normal non affiché" : "hors médiane";
+var de = (n) => /^Les /.test(n) ? "des " + n.slice(4) : /^Le /.test(n) ? "du " + n.slice(3) : /^[AEIOUÉ]/i.test(n) && !/^USA/.test(n) ? "d’" + n : "de " + n;
 var nt = (n) => n + (n > 1 ? " titres" : " titre");
 var AL = { obs: "nouvelobs.com", lobs: "nouvelobs.com", nouvelobservateur: "nouvelobs.com", dna: "dna.fr", jsl: "lejsl.com", nyt: "nytimes.com", ft: "ft.com", wsj: "wsj.com", faz: "faz.net", nzz: "nzz.ch", lci: "", jdd: "lejdd.fr", ledauphine: "ledauphine.com", dauphine: "ledauphine.com", sudouest: "sudouest.fr", lavoix: "lavoixdunord.fr", vdn: "lavoixdunord.fr", lexpress: "lexpress.fr", lepoint: "lepoint.fr", equipe: "lequipe.fr", inrocks: "lesinrocks.com", diplo: "monde-diplomatique.fr", mondediplo: "monde-diplomatique.fr", courrier: "courrierinternational.com", asi: "arretsurimages.net" };
 function lev(a, b) {
@@ -1081,7 +1082,7 @@ function moteur(E) {
     if (!a) a = !k ? "Ce titre n’est pas encore suivi. Décrivez vos offres : le rapport se calcule tout de suite, face aux offres comparables de votre famille de presse." : !FR ? "Les médias étrangers et la presse professionnelle ne sont pas comparés aux prix français grand public. Le tableau plus bas détaille vos offres, et celles de tout le marché." : "Votre page d’abonnement n’affiche pas de prix normal comparable : pas de comparaison directe. Les données plus bas situent les titres de votre famille.";
     const b = k && FR ? meil(me.d, "N") : null, m = FR ? mediO(f, "N") : null;
     let o = "";
-    if (b && b.av && m && m.n > 1) o = b.av >= m.x ? "Sur le numérique, votre offre est la plus forte " + GEN[f] + " : " + pc(b.av) + " la première année." : "Sur le numérique, votre offre la plus forte fait économiser " + Math.floor(b.av + 0.5) + " % la première année, contre " + Math.floor(m.m + 0.5) + " % en médiane " + GEN[f] + ".";
+    if (b && b.av && m && m.n > 1) o = b.av >= m.x ? "Sur le numérique, son offre est la plus forte " + GEN[f] + " : " + pc(b.av) + " la première année." : "Sur le numérique, son offre la plus forte fait économiser " + Math.floor(b.av + 0.5) + " % la première année, contre " + Math.floor(m.m + 0.5) + " % en médiane " + GEN[f] + ".";
     else {
       const F = FR ? f : TOUT, S = suivis(F), n = limites(S).length, qui2 = FR ? PL[f] : "titres français";
       o = n ? n + " " + (n > 1 ? qui2 : FR ? SG[f] : "titre français") + " sur " + S.length + (n > 1 ? " ont" : " a") + " une offre limitée dans le temps en ce moment." : "Aucune offre limitée dans le temps chez les " + S.length + " " + qui2 + " au dernier relevé.";
@@ -1211,7 +1212,7 @@ function moteur(E) {
     const m = me.k && o.d === me.d, av = o.L ? o.L.map((z) => z[3] || 0) : [o.av || 0], x = Math.max(...av), i = Math.min(...av.filter((v) => v), x), k = o.L ? o.L.length : 0;
     const c = o.L ? o.L.slice(0, 4).map((z) => '<span class="fi">' + (/bandeau|^Toutes formules/.test(z[0]) ? "" : "<strong>" + esc(z[0]) + "</strong> : ") + esc(z[2]) + "</span>").join("") + (k > 4 ? '<span class="fi d">et ' + (k - 4) + (k > 5 ? " autres formules" : " autre formule") + "</span>" : "") : esc(o.res);
     const u = o.L ? OM[o.d][2] : "";
-    return '<tr role="row"' + (m ? ' class="me"' : "") + '><th scope="row" role="rowheader">' + (u && /^https/.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(o.n) + "</a>" : esc(o.n)) + '</th><td role="cell" class="d">' + esc(o.f) + '</td><td role="cell">' + (o.nom ? esc(o.nom) : '<span class="d">' + (o.occ ? esc(o.occ) : "Sans nom affiché") + "</span>") + (o.lim ? '<br><span class="li">Limitée dans le temps</span>' : "") + '</td><td role="cell">' + c + (o.cond ? '<span class="fi d">Condition affichée : ' + esc(bas(o.cond)) + "</span>" : "") + '</td><td role="cell">' + (x ? (i < x ? "jusqu’à " : "") + pc(x) : '<span class="d">non calculé</span>') + '</td><td role="cell" class="d">' + quand(o) + "</td></tr>";
+    return '<tr role="row"' + (m ? ' class="me"' : "") + '><th scope="row" role="rowheader">' + (u && /^https/.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(o.n) + "</a>" : esc(o.n)) + '</th><td role="cell" class="d">' + esc(o.f) + '</td><td role="cell">' + (o.nom ? esc(o.nom) : '<span class="d">' + (o.occ ? esc(o.occ) : "Sans nom affiché") + "</span>") + '</td><td role="cell">' + c + (o.cond ? '<span class="fi d">Condition affichée : ' + esc(bas(o.cond)) + "</span>" : "") + '</td><td role="cell">' + (x ? (i < x ? "jusqu’à " : "") + pc(x) : '<span class="d">non calculé</span>') + '</td><td role="cell" class="d">' + quand(o) + "</td></tr>";
   });
   const page = (q) => Math.max(0, Math.min(200, Math.floor(+q.p || 0)));
   const prix = (me, q) => {
@@ -1260,19 +1261,19 @@ function moteur(E) {
       const z = b || q;
       let av, ps;
       if (!z) {
-        av = B("Aucune offre", "p") + I("Pas d’avantage affiché sur votre page");
+        av = B("Aucune offre", "p") + I("Pas d’avantage affiché sur la page d’abonnement");
         ps = I("Pas d’offre à comparer");
       } else {
         av = z.av ? B(pc(z.av)) : B("Non calculé", "p") + I("Durée ou prix normal non affiché");
-        ps = !z.av ? I("Pas de comparaison sans avantage chiffré") : q && !b ? I("Type de votre offre à préciser : pas de comparaison") : !FR ? I("À titre indicatif, hors comparaison française") : !m ? I("Aucun autre titre à comparer") : "<b>" + (m.n > 1 && z.av >= m.x ? "L’avantage le plus fort " + GEN[f] : z.av > m.m + 0.5 ? "Au-dessus de la médiane" : z.av < m.m - 0.5 ? "En dessous de la médiane" : "Au niveau de la médiane") + "</b>";
+        ps = !z.av ? I("Pas de comparaison sans avantage chiffré") : q && !b ? I("Type de l’offre à préciser : pas de comparaison") : !FR ? I("À titre indicatif, hors comparaison française") : !m ? I("Aucun autre titre à comparer") : "<b>" + (m.n > 1 && z.av >= m.x ? "L’avantage le plus fort " + GEN[f] : z.av > m.m + 0.5 ? "Au-dessus de la médiane" : z.av < m.m - 0.5 ? "En dessous de la médiane" : "Au niveau de la médiane") + "</b>";
       }
       L.push([nom, z ? z.f + " : " + z.t + cond(z.o) : "", av, mediane, ps]);
     });
-    const T = me.k ? ["Type d’abonnement", "Votre avantage la 1re année", Tm, "Position"] : ["Type d’abonnement", Tm, "La plus forte"];
+    const T = me.k ? ["Type d’abonnement", "Avantage la 1re année", Tm, "Position"] : ["Type d’abonnement", Tm, "La plus forte"];
     const n = ln.length, mi = me.k ? OP.filter((o) => o.st === 1 && o.lim && o.d === me.d) : [];
     let p = n ? "**" + n + " " + (n > 1 ? qui2 : FR ? SG[f] : "titre français") + " sur " + S.length + "**" + (n > 1 ? " ont" : " a") + " une offre limitée dans le temps en ce moment." : "Aucune offre limitée dans le temps chez les " + S.length + " " + qui2 + " au dernier relevé.";
-    if (me.k) p += mi.length === 1 ? " La vôtre" + (mi[0].nom ? ", **" + mi[0].nom + "**," : "") + " est vue depuis le " + dl(mi[0].deb) + (mi[0].fin ? ", fin annoncée le " + dl(mi[0].fin) : "") + "." : mi.length ? " Les vôtres : " + et(mi.map((o) => (o.nom ? "**" + o.nom + "**" : "une offre sans nom affiché") + ", vue depuis le " + dl(o.deb))) + "." : " Nous n’en avons pas vu sur votre page.";
-    return { t: me.k ? "Vos offres commerciales du moment" : "Les offres commerciales du moment", h: tab(T, L), p: gras(p) };
+    if (me.k) p += mi.length === 1 ? " Celle " + de(me.n) + (mi[0].nom ? ", **" + mi[0].nom + "**," : "") + " est vue depuis le " + dl(mi[0].deb) + (mi[0].fin ? ", fin annoncée le " + dl(mi[0].fin) : "") + "." : mi.length ? " Celles " + de(me.n) + " : " + et(mi.map((o) => (o.nom ? "**" + o.nom + "**" : "une offre sans nom affiché") + ", vue depuis le " + dl(o.deb))) + "." : " Nous n’en avons pas vu chez " + me.n + ".";
+    return { t: "Les offres commerciales du moment", h: tab(T, L), p: gras(p) };
   }
   function qui(me, f, g) {
     const Z = rang(f, g), mx = Math.max(...Z.map((z) => z.b.av || 0), 50);
