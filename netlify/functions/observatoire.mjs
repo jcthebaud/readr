@@ -1076,10 +1076,10 @@ function moteur(E) {
     let a = "";
     ["J", "P", "S"].map((t) => [t, pos(me, t)]).filter((x) => x[1] && x[1].m != null).slice(0, 2).forEach(([t, p], i) => {
       const L = t === "S" ? "Pour le site seul" : t === "P" ? "En papier + numérique" : lab("J", f), nul = Math.abs(p.d) < 5e-3;
-      const q = p.top && p.d > 0 ? i ? "le plus cher" : "le " + SG[f] + " le plus cher" : p.bot && p.d < 0 ? i ? "le moins cher" : "le " + SG[f] + " le moins cher" : nul ? "au prix médian" + (i ? "" : " " + GEN[f]) : eur(Math.abs(p.d)) + (p.d > 0 ? " au-dessus de" : " sous") + " la médiane" + (i ? "" : " " + GEN[f]);
-      a += (i ? " " : "") + L + ", vous êtes " + q + ".";
+      const q = p.top && p.d > 0 ? "le plus haut" + (i ? "" : " " + GEN[f]) : p.bot && p.d < 0 ? "le plus bas" + (i ? "" : " " + GEN[f]) : nul ? "au niveau de la médiane" + (i ? "" : " " + GEN[f]) : eur(Math.abs(p.d)) + (p.d > 0 ? " au-dessus de" : " sous") + " la médiane" + (i ? "" : " " + GEN[f]);
+      a += (i ? " " : "") + L + (i ? ", il est " : ", son prix est ") + q + ".";
     });
-    if (!a) a = !k ? "Ce titre n’est pas encore suivi. Décrivez vos offres : le rapport se calcule tout de suite, face aux offres comparables de votre famille de presse." : !FR ? "Les médias étrangers et la presse professionnelle ne sont pas comparés aux prix français grand public. Le tableau plus bas détaille vos offres, et celles de tout le marché." : "Votre page d’abonnement n’affiche pas de prix normal comparable : pas de comparaison directe. Les données plus bas situent les titres de votre famille.";
+    if (!a) a = !k ? "Ce titre n’est pas encore suivi. Décrivez vos offres : le rapport se calcule tout de suite, face aux offres comparables de votre famille de presse." : !FR ? "Les médias étrangers et la presse professionnelle ne sont pas comparés aux prix français grand public. Le tableau plus bas détaille les offres " + de(me.n) + ", et celles de tout le marché." : "La page d’abonnement n’affiche pas de prix normal comparable : pas de comparaison directe. Les données plus bas situent les titres de la même famille.";
     const b = k && FR ? meil(me.d, "N") : null, m = FR ? mediO(f, "N") : null;
     let o = "";
     if (b && b.av && m && m.n > 1) o = b.av >= m.x ? "Sur le numérique, son offre est la plus forte " + GEN[f] + " : " + pc(b.av) + " la première année." : "Sur le numérique, son offre la plus forte fait économiser " + Math.floor(b.av + 0.5) + " % la première année, contre " + Math.floor(m.m + 0.5) + " % en médiane " + GEN[f] + ".";
@@ -1104,7 +1104,7 @@ function moteur(E) {
       if (t === "D") {
         if (!mix || v == null || !p || p.m == null) return;
         r = k ? mv(me, "S") === v ? me.P.S : me.P.J : null;
-        sous = (r ? r[3] + ", comparé" : "Votre offre la moins chère, comparée") + " aux offres avec ou sans le " + (f === "Magazines" ? "magazine" : "journal");
+        sous = (r ? r[3] + ", comparé" : "L’offre la moins chère, comparée") + " aux offres avec ou sans le " + (f === "Magazines" ? "magazine" : "journal");
         prix2 = B(eur(v));
       } else if (k) {
         r = me.P[t];
@@ -1115,7 +1115,7 @@ function moteur(E) {
           prix2 = B("À préciser", "p") + I(cap(nd[4]));
           ecart = I("Nous ne savons pas encore si le " + (f === "Magazines" ? "magazine" : "journal") + " numérique est inclus");
         } else if (!r) {
-          prix2 = B("Aucune offre", "p") + I("Rien de ce type sur votre page d’abonnement");
+          prix2 = B("Aucune offre", "p") + I("Rien de ce type sur la page d’abonnement");
           ecart = I("Pas d’offre à comparer");
         } else if (v != null) prix2 = B(eur(v));
         else if (r[5] != null) {
@@ -1131,7 +1131,7 @@ function moteur(E) {
         }
       } else {
         if (v == null && !Lr.length) return;
-        sous = v != null ? "Votre saisie" : "";
+        sous = v != null ? "Prix saisi" : "";
         prix2 = v != null ? B(eur(v)) : B("Non saisi", "p");
         if (v == null) ecart = I("Pas de prix à comparer");
       }
@@ -1146,11 +1146,11 @@ function moteur(E) {
       L.push([nom, sous, prix2, mediane, ecart]);
     });
     if (!L.length) return "";
-    return FR ? tab(["Type d’offre", "Votre prix par mois", "Médiane " + SH[f], "Écart"], L) : tab(["Type d’offre", "Votre prix"], L);
+    return FR ? tab(["Type d’offre", "Prix par mois", "Médiane " + SH[f], "Écart"], L) : tab(["Type d’offre", "Prix"], L);
   }
   function familles(me, t) {
     const mx = t === "P" ? 60 : 20, X = (v2) => Math.min(100, v2 / mx * 100), v = mv(me, t), off = [];
-    const fi = (t === "D" ? "Un point par titre, au prix mensuel de son offre numérique la moins chère, avec ou sans le journal. " : "Un point par titre, au prix mensuel de son offre « " + lab(t, me.f).toLowerCase() + " ». ") + (v != null ? "Le trait violet marque votre prix." : "Votre prix pour ce type n’est pas affiché : pas de repère.");
+    const fi = (t === "D" ? "Un point par titre, au prix mensuel de son offre numérique la moins chère, avec ou sans le journal. " : "Un point par titre, au prix mensuel de son offre « " + lab(t, me.f).toLowerCase() + " ». ") + (me.k ? v != null ? "Le trait violet marque le prix " + de(me.n) + "." : "Le prix " + de(me.n) + " pour ce type n’est pas affiché : pas de repère." : v != null ? "Le trait violet marque le prix saisi." : "Aucun prix saisi pour ce type : pas de repère.");
     let h = FAMS.map((fm) => {
       const L = pool(t).filter((r) => r[1] === fm && r[5] != null).sort((a, b) => a[5] - b[5]), ok = L.filter((r) => r[8] === 1).map((r) => r[5]), G = [];
       let pts = "";
@@ -1165,10 +1165,10 @@ function moteur(E) {
         pts += '<span class="dot' + (r[8] === 1 ? "" : " h") + (moi ? " me" : "") + '"' + (fm === me.f ? ' title="' + esc(r[0] + ", " + eur(r[5]) + (r[8] === 1 ? "" : " (hors médiane)")) + '"' : "") + ' style="left:calc(' + X(r[5]).toFixed(1) + "% + " + (col - (Math.ceil(g.length / 4) - 1) / 2) * 13 + "px);top:" + (33 + (j % 4 - (n - 1) / 2) * 14).toFixed(1) + 'px"></span>';
       }));
       const stat = ok.length > 1 ? "médiane <strong>" + eur(med(ok)) + "</strong><br>de " + eur(ok[0]) + " à " + eur(ok[ok.length - 1]) : ok.length ? "un seul titre<br>" + eur(ok[0]) : "";
-      const sub = (ok.length ? nt(ok.length) : "aucune offre de ce type") + (L.length > ok.length ? ", " + (L.length - ok.length) + " hors médiane" : "") + (fm === me.f ? ", votre famille" : "");
+      const sub = (ok.length ? nt(ok.length) : "aucune offre de ce type") + (L.length > ok.length ? ", " + (L.length - ok.length) + " hors médiane" : "");
       return '<div class="fr"><div><strong>' + fm + '</strong><br><span class="sm">' + sub + '</span></div><div class="tr">' + (v != null ? '<i class="vl" style="left:' + X(v).toFixed(2) + '%"></i>' : "") + pts + '</div><div class="d fm">' + stat + "</div></div>";
     }).join("");
-    if (v != null) h += '<div class="vo" aria-hidden="true"><span class="vt" style="--x:' + X(v).toFixed(2) + '%">Vous, ' + eur(v) + "</span></div>";
+    if (v != null) h += '<div class="vo" aria-hidden="true"><span class="vt" style="--x:' + X(v).toFixed(2) + '%">' + esc(me.k ? me.n : "Prix saisi") + ", " + eur(v) + "</span></div>";
     h += '<div class="ax af">' + [0, 1, 2, 3, 4].map((i) => "<span>" + mx / 4 * i + " €</span>").join("") + "</div>";
     return { l: lab(t, me.f), fi, h, off: off.length ? "Hors échelle : " + uniq(off).join(", ") + "." : "" };
   }
@@ -1185,7 +1185,7 @@ function moteur(E) {
     const parts = Object.keys(g).map((w) => et(g[w]) + " : " + w);
     let zn = parts.length ? "Hors médiane : " + parts.join(" ; ") + "." : "";
     const own = me.k && t !== "D" ? me.P[t] : null;
-    if (own && own[8] !== 1 && own[5] == null) zn += (zn ? " " : "") + "Votre offre n’a pas de prix mensuel comparable : elle n’apparaît pas ici.";
+    if (own && own[8] !== 1 && own[5] == null) zn += (zn ? " " : "") + "L’offre " + de(me.n) + " n’a pas de prix mensuel comparable : elle n’apparaît pas ici.";
     return { L, moi: Z.findIndex((z) => z.me), zn, fam: SH[me.f] };
   }
   function lignesPrix(me, q) {
@@ -1293,7 +1293,7 @@ function moteur(E) {
         if (L.length < 2) return;
         const v = L.map((r) => r[5]), a = Math.min(...v), b = Math.max(...v), na = L.filter((r) => Math.abs(r[5] - a) < 5e-3).map((r) => r[0]), nb = L.filter((r) => Math.abs(r[5] - b) < 5e-3).map((r) => r[0]);
         const p = pos(me, t), Lb = t === "S" ? "Pour le site seul" : t === "P" ? "En papier + numérique" : lab("J", f);
-        A.push(Lb + ", les " + L.length + " " + PL[f] + " relevés vont de **" + eur(a) + "** (" + noms(na) + ") à **" + eur(b) + "** (" + noms(nb) + ")" + (p && p.m != null && !me.k ? ". Votre saisie, " + eur(p.v) + ", est **" + (Math.abs(p.d) < 5e-3 ? "au prix médian" : eur(Math.abs(p.d)) + (p.d > 0 ? " au-dessus de" : " sous") + " la médiane") + "**." : "."));
+        A.push(Lb + ", les " + L.length + " " + PL[f] + " relevés vont de **" + eur(a) + "** (" + noms(na) + ") à **" + eur(b) + "** (" + noms(nb) + ")" + (p && p.m != null && !me.k ? ". Le prix saisi, " + eur(p.v) + ", est **" + (Math.abs(p.d) < 5e-3 ? "au prix médian" : eur(Math.abs(p.d)) + (p.d > 0 ? " au-dessus de" : " sous") + " la médiane") + "**." : "."));
       });
       const G = [];
       TT.forEach((x) => {
@@ -1304,14 +1304,14 @@ function moteur(E) {
       if (G.length > 1) {
         G.sort((a, b) => a - b);
         const ms = mv(me, "S"), mj = mv(me, "J");
-        A.push("Chez les " + G.length + " autres titres de votre famille qui vendent les deux, le " + (f === "Magazines" ? "magazine" : "journal") + " numérique coûte **de " + eur(G[0]) + " à " + eur(G[G.length - 1]) + " de plus par mois** que le site seul (médiane " + eur(med(G)) + ")." + (ms != null && mj != null ? " Chez vous, l’écart est de **" + eur(Math.round((mj - ms) * 100) / 100) + "**." : ""));
+        A.push("Chez les " + G.length + " autres " + PL[f] + " qui vendent les deux, le " + (f === "Magazines" ? "magazine" : "journal") + " numérique coûte **" + (G[0] === G[G.length - 1] ? eur(G[0]) : "de " + eur(G[0]) + " à " + eur(G[G.length - 1])) + " de plus par mois** que le site seul" + (G[0] === G[G.length - 1] ? "." : " (médiane " + eur(med(G)) + ").") + (ms != null && mj != null ? (me.k ? " Chez " + me.n + ", l’écart est de **" : " Avec les prix saisis, l’écart est de **") + eur(Math.round((mj - ms) * 100) / 100) + "**." : ""));
       }
       const T2 = {};
       R.forEach((r) => {
         if (r[1] === f && r[8] === 1) (T2[r[0]] = T2[r[0]] || []).push(r);
       });
       const tn = Object.keys(T2), la = tn.filter((n) => T2[n].some((r) => r[6] !== "aucun" && r[6] !== "non relevé")).length;
-      if (la) A.push("Dans votre famille, **" + nt(la) + " sur " + tn.length + "** " + (la > 1 ? "proposent" : "propose") + " une période d’essai, à prix réduit ou gratuite." + (me.k && me.P.J && me.P.J[8] === 1 ? me.P.J[6] === "aucun" ? " Nous n’en avons pas vu chez vous." : " La vôtre : **" + me.P.J[6] + "**." : ""));
+      if (la) A.push("**" + la + " " + (la > 1 ? PL[f] : SG[f]) + " sur " + tn.length + "** " + (la > 1 ? "proposent" : "propose") + " une période d’essai, à prix réduit ou gratuite." + (me.k && me.P.J && me.P.J[8] === 1 && me.P.J[6] !== "non relevé" ? me.P.J[6] === "aucun" ? " Nous n’en avons pas vu chez " + me.n + "." : " Celle " + de(me.n) + " : **" + me.P.J[6] + "**." : ""));
     }
     (E.ret || []).forEach((x) => A.push(x));
     return A.slice(0, 5).map(gras);
